@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 
 import productsApi from "apis/products";
-import Header from "components/commons/Header";
-import PageLoader from "components/commons/PageLoader";
-import PageNotFound from "components/commons/PageNotFound";
+import { Header, PageLoader, PageNotFound } from "components/commons";
 import { Typography } from "neetoui";
 import { isNotNil, append } from "ramda";
 import { useParams } from "react-router-dom";

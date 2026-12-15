@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
 import productsApi from "apis/products";
-import Header from "components/commons/Header";
-import PageLoader from "components/commons/PageLoader";
+import { Header, PageLoader } from "components/commons";
 
 import ProductListItem from "./ProductListItem";
 
