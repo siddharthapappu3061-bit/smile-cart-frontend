@@ -6,10 +6,12 @@ import useDebounce from "hooks/useDebounce";
 import { Search } from "neetoicons";
 import { Input, NoData } from "neetoui";
 import { isEmpty } from "ramda";
+import { useTranslation } from "react-i18next";
 
 import ProductListItem from "./ProductListItem";
 
 const ProductList = () => {
+  const { t } = useTranslation();
   const [searchKey, setSearchKey] = useState("");
   const debouncedSearchKey = useDebounce(searchKey);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +21,7 @@ const ProductList = () => {
       const data = await productsApi.fetch({ searchTerm: debouncedSearchKey });
       setProducts(data.products);
     } catch (error) {
-      console.log("An error occurred:", error);
+      console.log(t("error.genericError", { error }));
     } finally {
       setIsLoading(false);
     }
@@ -37,10 +39,10 @@ const ProductList = () => {
     <div className="flex h-screen flex-col">
       <Header
         shouldShowBackButton={false}
-        title="Smile cart"
+        title={t("title")}
         actionBlock={
           <Input
-            placeholder="Search products"
+            placeholder={t("searchProducts")}
             prefix={<Search />}
             type="search"
             value={searchKey}
@@ -49,7 +51,7 @@ const ProductList = () => {
         }
       />
       {isEmpty(products) ? (
-        <NoData className="h-full w-full" title="No products to show" />
+        <NoData className="h-full w-full" title={t("noData")} />
       ) : (
         <div className="grid grid-cols-2 justify-items-center gap-y-8 p-4 md:grid-cols-3 lg:grid-cols-4">
           {products.map(product => (

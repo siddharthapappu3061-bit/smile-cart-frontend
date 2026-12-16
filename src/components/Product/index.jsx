@@ -10,38 +10,35 @@ import {
 import useSelectedQuantity from "components/hooks/useSelectedQuantity";
 import { Typography, Button } from "neetoui";
 import { isNotNil, append } from "ramda";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import routes from "routes";
 
 import Carousel from "./Carousel";
 
 const Product = () => {
+  const { t } = useTranslation();
   const [isError, setIsError] = useState(false);
   const { slug } = useParams();
   const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
   const [product, setProduct] = useState({});
   const [isLoading, setIsLoading] = useState(true);
+  const fetchProduct = async () => {
+    try {
+      const response = await productsApi.show(slug);
+      setProduct(response);
+    } catch (error) {
+      setIsError(true);
+      console.log("An error occurred:", error);
+      console.log(t("error.genericError", { error }));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let active = true;
-    const fetchProduct = async () => {
-      setIsLoading(true);
-      setIsError(false);
-      try {
-        const response = await productsApi.show(slug);
-        if (active) setProduct(response);
-      } catch {
-        if (active) setIsError(true);
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    };
-
     fetchProduct();
-
-    return () => {
-      active = false;
-    };
-  }, [slug]);
+  }, []);
 
   if (isError) return <PageNotFound />;
 
@@ -75,18 +72,18 @@ const Product = () => {
         </div>
         <div className="w-3/5 space-y-4">
           <Typography>{description}</Typography>
-          <Typography>MRP: {mrp}</Typography>
+          <Typography>{t("mrp", { mrp })}</Typography>
           <Typography className="font-semibold">
-            {discountPercentage}% off
+            {t("offerPrice", { offerPrice })}
           </Typography>
           <Typography className="font-semibold text-green-600">
-            6% off
+            {t("discountRate", { discountPercentage })}
           </Typography>
           <div className="flex space-x-10">
             <AddToCart {...{ availableQuantity, slug }} />
             <Button
               className="bg-neutral-800 hover:bg-neutral-950"
-              label="Buy now"
+              label={t("buyNow")}
               size="large"
               to={routes.checkout}
               onClick={() => setSelectedQuantity(selectedQuantity || 1)}
