@@ -7,31 +7,41 @@ import {
   PageNotFound,
   AddToCart,
 } from "components/commons";
-import { Typography } from "neetoui";
+import useSelectedQuantity from "components/hooks/useSelectedQuantity";
+import { Typography, Button } from "neetoui";
 import { isNotNil, append } from "ramda";
 import { useParams } from "react-router-dom";
+import routes from "routes";
 
 import Carousel from "./Carousel";
 
 const Product = () => {
   const [isError, setIsError] = useState(false);
   const { slug } = useParams();
+  const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
   const [product, setProduct] = useState({});
   const [isLoading, setIsLoading] = useState(true);
-  const fetchProduct = async () => {
-    try {
-      const response = await productsApi.show(slug);
-      setProduct(response);
-    } catch {
-      setIsError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
+    let active = true;
+    const fetchProduct = async () => {
+      setIsLoading(true);
+      setIsError(false);
+      try {
+        const response = await productsApi.show(slug);
+        if (active) setProduct(response);
+      } catch {
+        if (active) setIsError(true);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
     fetchProduct();
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   if (isError) return <PageNotFound />;
 
@@ -72,7 +82,16 @@ const Product = () => {
           <Typography className="font-semibold text-green-600">
             6% off
           </Typography>
-          <AddToCart {...{ availableQuantity, slug }} />
+          <div className="flex space-x-10">
+            <AddToCart {...{ availableQuantity, slug }} />
+            <Button
+              className="bg-neutral-800 hover:bg-neutral-950"
+              label="Buy now"
+              size="large"
+              to={routes.checkout}
+              onClick={() => setSelectedQuantity(selectedQuantity || 1)}
+            />
+          </div>
         </div>
       </div>
     </>
